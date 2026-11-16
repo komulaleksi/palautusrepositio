@@ -30,6 +30,14 @@ Register With Valid Username And Too Short Password
     Click  button >> text=Register
     Register Should Fail With Message  Password must be at least 8 characters long
 
+Register With Password Containing Only Letters
+    Click  button >> text=Register
+    Set Username  pekka
+    Set Password  pekkalainen
+    Set Password Confirmation  pekkalainen
+    Click  button >> text=Register
+    Register Should Fail With Message  Password cannot contain only letters
+
 Register With Username That Is Already In Use
     Click  button >> text=Register
     Set Username  juha
