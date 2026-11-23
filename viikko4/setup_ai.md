@@ -1,0 +1,1 @@
+Agentin tekemien muutosten jälkeen testikoodi on hyvin paljon helpommin luettavaa. Mielestäni agentti siivosi koodin järkevästi. Testien toiminnallisuus ei muuttunut, testit käyttävät yhä assert_called_with tarkistusta niissä testeissä, missä se on oleellista. En joutunut muuttamaan agentin koodia tai pyytämään lisämuutoksia, mielestäni agentin ratkaisu oli hyvä sellaisenaan.
