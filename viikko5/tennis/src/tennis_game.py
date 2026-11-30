@@ -41,9 +41,9 @@ class TennisGame:
         difference = self.player1_score - self.player2_score
 
         if difference == 1:
-            return "Advantage player1"
+            return f"Advantage {self.player1_name}"
         if difference == -1:
-            return "Advantage player2"
+            return f"Advantage {self.player2_name}"
         if difference >= 2:
-            return "Win for player1"
-        return "Win for player2"
+            return f"Win for {self.player1_name}"
+        return f"Win for {self.player2_name}"
