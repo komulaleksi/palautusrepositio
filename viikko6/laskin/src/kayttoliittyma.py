@@ -3,8 +3,15 @@ from tkinter import ttk, constants, StringVar
 
 
 class SuoritettavaKomento:
-    def __init__(self, sovelluslogiikka):
+    def __init__(self, sovelluslogiikka, komentohistoria):
         self._sovelluslogiikka = sovelluslogiikka
+        self._komentohistoria = komentohistoria
+
+    def _tallenna_edellinen_arvo(self):
+        self._edellinen_arvo = self._sovelluslogiikka.arvo()
+
+    def kumoa(self):
+        self._sovelluslogiikka.aseta_arvo(self._edellinen_arvo)
 
     def suorita(self, _operandi):
         raise NotImplementedError
@@ -12,22 +19,29 @@ class SuoritettavaKomento:
 
 class SummaKomento(SuoritettavaKomento):
     def suorita(self, operandi):
+        self._tallenna_edellinen_arvo()
         self._sovelluslogiikka.plus(operandi)
+        self._komentohistoria.append(self)
 
 
 class ErotusKomento(SuoritettavaKomento):
     def suorita(self, operandi):
+        self._tallenna_edellinen_arvo()
         self._sovelluslogiikka.miinus(operandi)
+        self._komentohistoria.append(self)
 
 
 class NollausKomento(SuoritettavaKomento):
     def suorita(self, _operandi):
+        self._tallenna_edellinen_arvo()
         self._sovelluslogiikka.nollaa()
+        self._komentohistoria.append(self)
 
 
 class KumoaKomento(SuoritettavaKomento):
     def suorita(self, _operandi):
-        pass
+        if self._komentohistoria:
+            self._komentohistoria.pop().kumoa()
 
 
 class Komento(Enum):
@@ -41,6 +55,7 @@ class Kayttoliittyma:
     def __init__(self, sovelluslogiikka, root):
         self._sovelluslogiikka = sovelluslogiikka
         self._root = root
+        self._komentohistoria = []
 
     def kaynnista(self):
         self._arvo_var = StringVar()
@@ -88,9 +103,15 @@ class Kayttoliittyma:
         except ValueError:
             arvo = 0
 
-        komento.value(self._sovelluslogiikka).suorita(arvo)
+        komento.value(
+            self._sovelluslogiikka,
+            self._komentohistoria
+        ).suorita(arvo)
 
-        self._kumoa_painike["state"] = constants.NORMAL
+        if self._komentohistoria:
+            self._kumoa_painike["state"] = constants.NORMAL
+        else:
+            self._kumoa_painike["state"] = constants.DISABLED
 
         if self._sovelluslogiikka.arvo() == 0:
             self._nollaus_painike["state"] = constants.DISABLED
