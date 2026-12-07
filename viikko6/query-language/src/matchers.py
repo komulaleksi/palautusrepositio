@@ -63,3 +63,26 @@ class HasFewerThan:
         player_value = getattr(player, self._attr)
 
         return player_value < self._value
+
+
+class QueryBuilder:
+    def __init__(self, *matchers):
+        self._matchers = matchers
+
+    def _add(self, matcher):
+        return QueryBuilder(*self._matchers, matcher)
+
+    def plays_in(self, team):
+        return self._add(PlaysIn(team))
+
+    def has_at_least(self, value, attr):
+        return self._add(HasAtLeast(value, attr))
+
+    def has_fewer_than(self, value, attr):
+        return self._add(HasFewerThan(value, attr))
+
+    def one_of(self, *queries):
+        return self._add(Or(*(query.build() for query in queries)))
+
+    def build(self):
+        return And(*self._matchers)
